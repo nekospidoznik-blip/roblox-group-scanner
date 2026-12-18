@@ -27,8 +27,15 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Extract project
-        run: unzip -o RobloxGroupScanner_CloudBuild.zip -d .
+      - name: Find and extract ZIP
+        run: |
+          ZIP_FILE=$(find . -maxdepth 1 -type f -name '*.zip' -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ZIP archive not found!"
+            exit 1
+          fi
+          echo "Found: $ZIP_FILE"
+          unzip -o "$ZIP_FILE" -d .
 
       - name: Build APK
         run: gradle -p RobloxGroupScanner :app:assembleDebug
@@ -38,3 +45,4 @@ jobs:
         with:
           name: Roblox-Group-Scanner-APK
           path: RobloxGroupScanner/app/build/outputs/apk/debug/app-debug.apk
+
